@@ -1,0 +1,43 @@
+{
+  "lease_id": "retail-1",
+  "tenant_name": "Vida Natural Foods",
+  "suite": "Retail Unit 1",
+  "property": "Meridian Retail Center",
+  "address": "4520 Research Blvd, Austin TX 78759",
+  "lease_type": "Retail",
+  "rsf": 2400,
+  "lease_start": "2023-01-01",
+  "expiration_date": "2026-12-31",
+  "base_rent_per_sf_annual": 45.00,
+  "monthly_rent": 9000.00,
+  "percentage_rent_threshold": 500000,
+  "percentage_rent_rate": 0.06,
+  "escalation_type": "fixed",
+  "escalation_rate": 0.035,
+  "escalation_anniversary": "01-01",
+  "renewal_options": [
+    {
+      "term_years": 5,
+      "notice_days": 180,
+      "rent_type": "fixed_increase",
+      "fixed_increase_rate": 0.10
+    }
+  ],
+  "termination_notice_days": 90,
+  "renewal_notice_days": 180,
+  "renewal_notice_deadline": "2026-07-05",
+  "tenant_improvement_allowance": 72000,
+  "ti_amortization_rate": 0.07,
+  "security_deposit": 18000.00,
+  "personal_guarantee": true,
+  "use_clause": "Natural and organic food retail, juice bar, prepared foods",
+  "exclusive_use": "Natural and organic grocery within the center",
+  "co_tenancy_clause": true,
+  "co_tenancy_anchor": "Whole Foods or similar 40,000+ SF grocer within 1 mile",
+  "parking_spaces": 10,
+  "landlord_obligations": ["exterior maintenance", "common areas", "HVAC units"],
+  "tenant_obligations": ["interior", "utilities", "HVAC maintenance", "signage maintenance"],
+  "sales_reporting": "monthly",
+  "status": "active",
+  "notes": "9 months remaining, 180-day renewal notice window opens July 5. Tenant performing well, gross sales above percentage rent threshold last 2 quarters. Strong renewal candidate. Co-tenancy clause needs monitoring — nearest grocer is 1.2 miles."
+}

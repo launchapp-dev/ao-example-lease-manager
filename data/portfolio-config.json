@@ -1,0 +1,53 @@
+{
+  "entity_name": "Meridian Properties LLC",
+  "entity_type": "LLC",
+  "state": "TX",
+  "reporting_date": "2026-03-31",
+  "fiscal_year_end": "12-31",
+  "wacc": 0.08,
+  "cpi_rate": 0.035,
+  "cpi_index": "CPI-U Austin-Round Rock MSA",
+  "holdover_rate_multiplier": 1.50,
+  "renewal_notice_buffer_days": 14,
+  "properties": [
+    {
+      "id": "meridian-office-park",
+      "name": "Meridian Office Park",
+      "address": "4500 Research Blvd, Austin TX 78759",
+      "type": "Office",
+      "total_rsf": 45000,
+      "occupied_rsf": 10000,
+      "year_built": 2018
+    },
+    {
+      "id": "meridian-industrial",
+      "name": "Meridian Industrial Park",
+      "address": "100 Commerce Way, Austin TX 78744",
+      "type": "Industrial",
+      "total_rsf": 60000,
+      "occupied_rsf": 12000,
+      "year_built": 2015
+    },
+    {
+      "id": "meridian-retail",
+      "name": "Meridian Retail Center",
+      "address": "4520 Research Blvd, Austin TX 78759",
+      "type": "Retail",
+      "total_rsf": 18000,
+      "occupied_rsf": 2400,
+      "year_built": 2019
+    }
+  ],
+  "contacts": {
+    "property_manager": "Sarah Chen",
+    "property_manager_email": "schen@meridianproperties.com",
+    "attorney": "Johnson & Reeves LLP",
+    "accountant": "Lone Star CPA Group"
+  },
+  "github_repo": "launchapp-dev/ao-example-lease-manager",
+  "reporting_preferences": {
+    "currency": "USD",
+    "rent_display": "monthly",
+    "date_format": "YYYY-MM-DD"
+  }
+}

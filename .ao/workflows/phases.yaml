@@ -1,0 +1,299 @@
+phases:
+  parse-leases:
+    mode: agent
+    agent: lease-parser
+    directive: |
+      Parse all lease files in data/leases/ into structured JSON.
+      Read each lease file, extract all key terms, dates, and clauses.
+      Write normalized output to data/parsed/{lease-id}.json.
+      Create a data/parsed/index.json with summary of all leases found.
+      Flag any missing required fields or ambiguous terms in a data/parsed/parse-errors.json.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  check-critical-dates:
+    mode: agent
+    agent: date-tracker
+    directive: |
+      Read all parsed lease files from data/parsed/.
+      Today's date is provided in data/portfolio-config.json under "reporting_date".
+      Calculate days remaining for all critical dates across the portfolio.
+      Produce urgency-ranked alerts in reports/critical-dates-alert.json and
+      reports/critical-dates-alert.md.
+      Store current date baselines in memory MCP for trend tracking.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  calculate-escalations:
+    mode: command
+    command:
+      program: python3
+      args:
+        - "-c"
+        - |
+          import json, os, datetime
+          from pathlib import Path
+
+          project_root = "{{execution_cwd}}/examples/lease-manager"
+          parsed_dir = Path(project_root) / "data" / "parsed"
+          reports_dir = Path(project_root) / "reports"
+          reports_dir.mkdir(exist_ok=True)
+
+          try:
+              config = json.loads((Path(project_root) / "data" / "portfolio-config.json").read_text())
+          except Exception as e:
+              print(f"Error reading config: {e}")
+              config = {"wacc": 0.08, "cpi_rate": 0.035}
+
+          rent_roll = []
+          today = datetime.date.today()
+
+          if not parsed_dir.exists():
+              print("No parsed lease data found - run parse-leases phase first")
+          else:
+              for f in sorted(parsed_dir.glob("*.json")):
+                  if f.name == "index.json" or f.name == "parse-errors.json":
+                      continue
+                  try:
+                      lease = json.loads(f.read_text())
+                      base_rent = lease.get("monthly_rent", 0)
+                      annual_rent = base_rent * 12
+                      escalation_type = lease.get("escalation_type", "fixed")
+                      escalation_rate = lease.get("escalation_rate", 0.03)
+                      cpi_rate = config.get("cpi_rate", 0.035)
+
+                      if escalation_type == "cpi":
+                          next_year_rent = base_rent * (1 + cpi_rate)
+                      else:
+                          next_year_rent = base_rent * (1 + escalation_rate)
+
+                      exp_date = lease.get("expiration_date", "")
+                      days_to_exp = (datetime.date.fromisoformat(exp_date) - today).days if exp_date else None
+
+                      rent_roll.append({
+                          "lease_id": lease.get("lease_id", f.stem),
+                          "tenant": lease.get("tenant_name", "Unknown"),
+                          "suite": lease.get("suite", ""),
+                          "sf": lease.get("rsf", 0),
+                          "monthly_rent": base_rent,
+                          "annual_rent": annual_rent,
+                          "rent_per_sf": round(annual_rent / lease.get("rsf", 1), 2),
+                          "escalation_type": escalation_type,
+                          "escalation_rate": escalation_rate,
+                          "next_year_rent": round(next_year_rent, 2),
+                          "expiration_date": exp_date,
+                          "days_to_expiration": days_to_exp
+                      })
+                  except Exception as e:
+                      print(f"Error processing {f.name}: {e}")
+
+          total_monthly = sum(l["monthly_rent"] for l in rent_roll)
+          total_annual = sum(l["annual_rent"] for l in rent_roll)
+
+          result = {
+              "generated_date": today.isoformat(),
+              "total_monthly_rent": round(total_monthly, 2),
+              "total_annual_rent": round(total_annual, 2),
+              "lease_count": len(rent_roll),
+              "leases": rent_roll
+          }
+
+          (reports_dir / "rent-roll.json").write_text(json.dumps(result, indent=2))
+
+          md = f"# Rent Roll Report\n\nGenerated: {today}\n\n"
+          md += f"**Total Monthly Rent:** ${total_monthly:,.2f}\n"
+          md += f"**Total Annual Rent:** ${total_annual:,.2f}\n"
+          md += f"**Active Leases:** {len(rent_roll)}\n\n"
+          md += "| Lease ID | Tenant | Suite | SF | Monthly Rent | $/SF | Expiration | Days Out |\n"
+          md += "|----------|--------|-------|----|--------------|------|------------|----------|\n"
+          for l in rent_roll:
+              md += f"| {l['lease_id']} | {l['tenant']} | {l['suite']} | {l['sf']:,} | ${l['monthly_rent']:,.2f} | ${l['rent_per_sf']} | {l['expiration_date']} | {l['days_to_expiration']} |\n"
+
+          (reports_dir / "rent-roll.md").write_text(md)
+          print(f"Rent roll generated: {len(rent_roll)} leases, ${total_annual:,.2f} annual rent")
+      cwd_mode: project_root
+      timeout_secs: 60
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  assess-lease-action:
+    mode: agent
+    agent: escalation-calculator
+    directive: |
+      Read reports/rent-roll.json and reports/critical-dates-alert.json.
+      For each lease with days_to_expiration <= 270, assess the recommended action.
+
+      Decision criteria:
+      - If days_to_expiration < 0 and no renewal signed: verdict = holdover
+      - If notice deadline has passed and no action taken: verdict = terminate (document risk)
+      - If market rent > current rent by 15%+: verdict = renegotiate
+      - If market rent within 10% of current and tenant in good standing: verdict = renew
+      - If lease is underwater (market below current) and lease > 12mo remaining: verdict = renew
+
+      Read data/market-comps.json for market rates. Read memory MCP for prior negotiations.
+
+      Output your decision as a structured decision with:
+      - verdict: renew | renegotiate | terminate | holdover
+      - reasoning: detailed explanation
+      - urgency: immediate | 30-day | 60-day | 90-day
+      - target_leases: list of lease IDs requiring action
+    capabilities:
+      mutates_state: false
+    decision_contract:
+      required_fields: [verdict, reasoning, urgency]
+
+  generate-renewal-brief:
+    mode: agent
+    agent: negotiation-briefer
+    directive: |
+      Read the lease action assessment results. For each lease flagged for renewal or
+      renegotiation, generate a comprehensive negotiation brief.
+
+      For each target lease:
+      1. Load full lease data from data/parsed/{lease-id}.json
+      2. Load market comps from data/market-comps.json
+      3. Check memory MCP for prior negotiation history
+      4. Produce renewal brief with all required sections
+      5. Write to reports/renewal-brief-{lease-id}.json and reports/renewal-brief-{lease-id}.md
+
+      Also create a GitHub issue for each lease requiring action with:
+      - Title: "[Lease Action] {suite} - {verdict} by {urgency}"
+      - Body: summary of recommended action and key terms
+      - Labels: lease-action, {urgency}
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  generate-termination-notice:
+    mode: agent
+    agent: negotiation-briefer
+    directive: |
+      For leases flagged for termination, draft formal termination notices.
+
+      Each notice should include:
+      - Formal notice language per lease requirements
+      - Effective date calculation based on notice requirements
+      - Move-out checklist and obligations
+      - Security deposit disposition process
+      - Any holdover provisions if notice window was missed
+
+      Write to reports/termination-notice-{lease-id}.md.
+      Create a GitHub issue: "[Lease Action] {suite} - TERMINATION NOTICE REQUIRED"
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  generate-holdover-memo:
+    mode: agent
+    agent: negotiation-briefer
+    directive: |
+      For leases in holdover status, prepare a holdover analysis memo.
+
+      Each memo should include:
+      - Holdover rent rate (typically 150% of base rent)
+      - Legal risk assessment
+      - Immediate action items to resolve holdover
+      - Negotiation position for month-to-month terms
+      - Timeline to execute formal agreement
+
+      Write to reports/holdover-memo-{lease-id}.md.
+      Create urgent GitHub issues for all holdover situations.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  review-brief:
+    mode: agent
+    agent: portfolio-reporter
+    directive: |
+      Review all generated renewal briefs in reports/ for completeness and quality.
+
+      Check each brief for:
+      - Accurate market comp data (cross-reference with data/market-comps.json)
+      - Reasonable recommended terms (not too aggressive or passive)
+      - Complete BATNA analysis
+      - Clear action items with deadlines
+      - Proper urgency alignment with critical dates
+
+      Decision:
+      - approve: brief is complete, accurate, and actionable
+      - rework: specific sections need revision (identify which ones)
+      - reject: brief is fundamentally flawed, start over
+
+      Include specific feedback for any rework items.
+    capabilities:
+      mutates_state: false
+    decision_contract:
+      required_fields: [verdict, reasoning]
+
+  generate-portfolio-report:
+    mode: agent
+    agent: portfolio-reporter
+    directive: |
+      Aggregate all lease data and analysis results into a comprehensive portfolio report.
+
+      Use jq to aggregate JSON data across all lease files:
+      - Total rent obligations by month for next 24 months
+      - Weighted average lease term (WALT)
+      - Expiration schedule with vacancy risk flags
+      - Net effective rent analysis (accounting for free rent and TI amortization)
+
+      Use python3 for NPV and financial calculations.
+
+      Write to:
+      - reports/portfolio-summary.json
+      - reports/portfolio-summary.md (executive summary)
+      - reports/compliance-report.md (compliance status for all leases)
+
+      Store portfolio snapshot in memory MCP for trend analysis.
+      Create a GitHub issue summarizing the quarterly portfolio review findings.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  daily-critical-dates-scan:
+    mode: agent
+    agent: date-tracker
+    directive: |
+      Daily critical dates scan — check all leases for deadlines within 90 days.
+      Read all parsed lease data from data/parsed/.
+      Generate updated critical dates alert report.
+      For any CRITICAL or URGENT items, create or update GitHub issues.
+      Update memory MCP with today's scan results.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  monthly-rent-roll-update:
+    mode: command
+    command:
+      program: python3
+      args:
+        - "-c"
+        - |
+          import json, datetime
+          from pathlib import Path
+
+          project_root = "{{execution_cwd}}/examples/lease-manager"
+          reports_dir = Path(project_root) / "reports"
+          reports_dir.mkdir(exist_ok=True)
+
+          print(f"Monthly rent roll update — {datetime.date.today()}")
+          print("Reading parsed lease data and applying current month escalations...")
+
+          parsed_dir = Path(project_root) / "data" / "parsed"
+          if not parsed_dir.exists():
+              print("No parsed data found. Run parse-leases first.")
+          else:
+              leases = [json.loads(f.read_text()) for f in parsed_dir.glob("*.json")
+                        if f.name not in ("index.json", "parse-errors.json")]
+              total = sum(l.get("monthly_rent", 0) for l in leases)
+              print(f"Processed {len(leases)} leases. Total monthly rent: ${total:,.2f}")
+      cwd_mode: project_root
+      timeout_secs: 60
+    capabilities:
+      mutates_state: true
+      writes_files: true

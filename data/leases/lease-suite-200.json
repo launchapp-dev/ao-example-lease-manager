@@ -1,0 +1,39 @@
+{
+  "lease_id": "suite-200",
+  "tenant_name": "BlueSky Technologies Inc",
+  "suite": "Suite 200",
+  "property": "Meridian Office Park",
+  "address": "4500 Research Blvd, Austin TX 78759",
+  "lease_type": "Office",
+  "rsf": 3200,
+  "lease_start": "2022-06-15",
+  "expiration_date": "2026-06-15",
+  "base_rent_per_sf_annual": 28.00,
+  "monthly_rent": 7466.67,
+  "escalation_type": "cpi",
+  "escalation_rate": null,
+  "cpi_floor": 0.02,
+  "cpi_ceiling": 0.05,
+  "escalation_anniversary": "06-15",
+  "renewal_options": [
+    {
+      "term_years": 5,
+      "notice_days": 90,
+      "rent_type": "market",
+      "market_cap_increase": 0.10
+    }
+  ],
+  "termination_notice_days": 90,
+  "renewal_notice_days": 90,
+  "renewal_notice_deadline": "2026-03-17",
+  "tenant_improvement_allowance": 48000,
+  "ti_amortization_rate": 0.07,
+  "security_deposit": 14933.34,
+  "personal_guarantee": true,
+  "use_clause": "Software development and technology services",
+  "parking_spaces": 13,
+  "landlord_obligations": ["HVAC maintenance", "common area maintenance"],
+  "tenant_obligations": ["utilities", "interior maintenance", "after-hours HVAC costs"],
+  "status": "active",
+  "notes": "URGENT — 90-day renewal notice deadline is 2026-03-17 (approaching). Tenant growing rapidly, may need expansion. Current rent is 15% below market."
+}

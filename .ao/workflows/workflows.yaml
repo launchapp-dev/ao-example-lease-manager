@@ -1,0 +1,59 @@
+default_workflow_ref: lease-management
+
+workflows:
+  - id: lease-management
+    name: "Full Lease Management Pipeline"
+    description: "End-to-end lease management — parse leases, check critical dates, calculate escalations, assess actions, generate renewal briefs, portfolio report"
+    phases:
+      - parse-leases
+      - check-critical-dates
+      - calculate-escalations
+      - assess-lease-action:
+          on_verdict:
+            renew:
+              target: generate-renewal-brief
+            renegotiate:
+              target: generate-renewal-brief
+            terminate:
+              target: generate-termination-notice
+            holdover:
+              target: generate-holdover-memo
+          max_rework_attempts: 2
+      - generate-renewal-brief
+      - review-brief:
+          on_verdict:
+            rework:
+              target: generate-renewal-brief
+            reject:
+              target: assess-lease-action
+          max_rework_attempts: 2
+      - generate-portfolio-report
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true
+
+  - id: daily-critical-dates
+    name: "Daily Critical Dates Check"
+    description: "Daily morning scan for lease deadlines within 90 days — creates GitHub issues for urgent items"
+    phases:
+      - daily-critical-dates-scan
+
+  - id: monthly-rent-roll
+    name: "Monthly Rent Roll Update"
+    description: "First of month rent roll generation with escalation tracking and variance analysis"
+    phases:
+      - monthly-rent-roll-update
+      - generate-portfolio-report
+
+  - id: quarterly-portfolio-review
+    name: "Quarterly Portfolio Review"
+    description: "Comprehensive quarterly portfolio analysis — full pipeline run with portfolio report"
+    phases:
+      - parse-leases
+      - check-critical-dates
+      - calculate-escalations
+      - generate-portfolio-report

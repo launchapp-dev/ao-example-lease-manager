@@ -1,0 +1,46 @@
+{
+  "lease_id": "warehouse-a",
+  "tenant_name": "TexOps Distribution LLC",
+  "suite": "Warehouse A",
+  "property": "Meridian Industrial Park",
+  "address": "100 Commerce Way, Austin TX 78744",
+  "lease_type": "Industrial",
+  "rsf": 12000,
+  "lease_start": "2023-06-01",
+  "expiration_date": "2026-05-31",
+  "base_rent_per_sf_annual": 14.00,
+  "monthly_rent": 14000.00,
+  "escalation_type": "cpi",
+  "escalation_rate": null,
+  "cpi_floor": 0.0,
+  "cpi_ceiling": 0.04,
+  "escalation_anniversary": "06-01",
+  "renewal_options": [
+    {
+      "term_years": 3,
+      "notice_days": 90,
+      "rent_type": "market"
+    },
+    {
+      "term_years": 3,
+      "notice_days": 90,
+      "rent_type": "market"
+    }
+  ],
+  "termination_notice_days": 90,
+  "renewal_notice_days": 90,
+  "renewal_notice_deadline": "2026-03-03",
+  "tenant_improvement_allowance": 24000,
+  "ti_amortization_rate": 0.07,
+  "security_deposit": 28000.00,
+  "personal_guarantee": true,
+  "use_clause": "Warehousing, distribution, and light assembly",
+  "dock_doors": 4,
+  "drive_in_doors": 2,
+  "clear_height_ft": 28,
+  "office_sf": 1000,
+  "landlord_obligations": ["roof", "structure", "parking lot maintenance"],
+  "tenant_obligations": ["utilities", "HVAC maintenance", "interior", "dock equipment"],
+  "status": "active",
+  "notes": "CRITICAL — 90-day renewal notice deadline was 2026-03-03 (already passed). Tenant has not responded to renewal inquiries. Risk of month-to-month holdover at 150% rent or lease termination. Immediate action required."
+}

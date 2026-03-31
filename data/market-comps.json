@@ -1,0 +1,114 @@
+{
+  "as_of_date": "2026-03-01",
+  "market": "Austin-Round Rock MSA",
+  "submarkets": {
+    "north-austin-office": {
+      "submarket": "North Austin / Domain",
+      "property_type": "Office",
+      "class": "B",
+      "avg_asking_rent_per_sf": 34.50,
+      "avg_effective_rent_per_sf": 31.00,
+      "vacancy_rate": 0.142,
+      "net_absorption_sf_ytd": -12000,
+      "avg_lease_term_years": 4.2,
+      "avg_ti_allowance_per_sf": 55.00,
+      "avg_free_rent_months": 2.5,
+      "trend": "softening",
+      "comps": [
+        {
+          "address": "4200 Research Blvd",
+          "class": "B+",
+          "sf_leased": 4500,
+          "rent_per_sf": 33.00,
+          "date": "2026-01-15",
+          "ti_per_sf": 60,
+          "free_rent_months": 3
+        },
+        {
+          "address": "4800 Domain Blvd",
+          "class": "B",
+          "sf_leased": 6200,
+          "rent_per_sf": 35.50,
+          "date": "2025-11-10",
+          "ti_per_sf": 50,
+          "free_rent_months": 2
+        },
+        {
+          "address": "4100 Research Blvd",
+          "class": "B",
+          "sf_leased": 2800,
+          "rent_per_sf": 32.00,
+          "date": "2025-12-01",
+          "ti_per_sf": 45,
+          "free_rent_months": 1
+        }
+      ]
+    },
+    "austin-industrial-south": {
+      "submarket": "South Austin Industrial",
+      "property_type": "Industrial",
+      "class": "B",
+      "avg_asking_rent_per_sf": 16.50,
+      "avg_effective_rent_per_sf": 15.75,
+      "vacancy_rate": 0.052,
+      "net_absorption_sf_ytd": 45000,
+      "avg_lease_term_years": 4.8,
+      "avg_ti_allowance_per_sf": 8.00,
+      "avg_free_rent_months": 1.0,
+      "trend": "tightening",
+      "comps": [
+        {
+          "address": "120 Commerce Way",
+          "class": "B+",
+          "sf_leased": 15000,
+          "rent_per_sf": 16.00,
+          "date": "2026-02-01",
+          "ti_per_sf": 10,
+          "free_rent_months": 1
+        },
+        {
+          "address": "88 Industrial Pkwy",
+          "class": "B",
+          "sf_leased": 10000,
+          "rent_per_sf": 15.50,
+          "date": "2025-10-15",
+          "ti_per_sf": 6,
+          "free_rent_months": 0
+        }
+      ]
+    },
+    "north-austin-retail": {
+      "submarket": "North Austin Neighborhood Retail",
+      "property_type": "Retail",
+      "class": "B",
+      "avg_asking_rent_per_sf": 42.00,
+      "avg_effective_rent_per_sf": 39.50,
+      "vacancy_rate": 0.078,
+      "net_absorption_sf_ytd": 8000,
+      "avg_lease_term_years": 5.0,
+      "avg_ti_allowance_per_sf": 40.00,
+      "avg_free_rent_months": 2.0,
+      "trend": "stable",
+      "comps": [
+        {
+          "address": "4600 Research Blvd",
+          "class": "B",
+          "sf_leased": 2200,
+          "rent_per_sf": 44.00,
+          "date": "2025-11-20",
+          "ti_per_sf": 45,
+          "free_rent_months": 2
+        },
+        {
+          "address": "4400 Burnet Rd",
+          "class": "B",
+          "sf_leased": 3000,
+          "rent_per_sf": 40.00,
+          "date": "2026-01-08",
+          "ti_per_sf": 35,
+          "free_rent_months": 1
+        }
+      ]
+    }
+  }
+}
